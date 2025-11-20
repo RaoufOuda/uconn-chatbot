@@ -1,0 +1,20 @@
+# Virtual environments
+venv/
+.env/
+*.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# FAISS index (generated data)
+data/faiss_index/
+*.faiss
+*.pkl
+
+# OS files
+.DS_Store
+
+# VS Code
+.vscode/

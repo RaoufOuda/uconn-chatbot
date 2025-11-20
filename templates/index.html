@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>UConn CS Course Chatbot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              uconnNavy: "#000E2F",
+              uconnGrey: "#7C878E",
+              uconnWhite: "#FFFFFF"
+            }
+          }
+        }
+      };
+    </script>
+  </head>
+  <body class="min-h-screen bg-gray-100 flex flex-col">
+    <!-- Top header bar -->
+    <header class="bg-uconnNavy text-uconnWhite px-4 md:px-8 py-3 shadow">
+      <div
+        class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2"
+      >
+        <div>
+          <h1 class="text-xl md:text-2xl font-semibold">
+            UConn CS Course Chatbot
+          </h1>
+          <p class="text-sm text-gray-200">
+            Ask about courses, prerequisites, and CS concentrations.
+          </p>
+        </div>
+        <div class="text-xs md:text-sm text-gray-200">
+          Powered by Groq + LangChain
+        </div>
+      </div>
+    </header>
+
+    <!-- Main layout -->
+    <main class="flex-1 max-w-6xl mx-auto w-full px-4 md:px-8 py-4 md:py-6">
+      <div
+        class="flex flex-col md:flex-row gap-4 md:gap-6 bg-uconnWhite rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+      >
+        <!-- Left panel: Branding / quick info -->
+        <aside
+          class="md:w-1/3 bg-gray-50 border-b md:border-b-0 md:border-r border-gray-200 p-4 md:p-6 flex flex-col"
+        >
+          <div class="flex items-center gap-3 mb-4">
+            <div
+              class="w-10 h-10 rounded-full bg-uconnNavy flex items-center justify-center text-uconnWhite font-bold"
+            >
+              CS
+            </div>
+            <div>
+              <h2 class="text-base md:text-lg font-semibold text-uconnNavy">
+                UConn CSE Assistant
+              </h2>
+              <p class="text-xs text-uconnGrey">
+                Based on the official UConn catalog and CS concentration pages.
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-sm text-gray-700 flex-1">
+            <div>
+              <h3 class="font-semibold text-uconnNavy text-sm">
+                Try asking:
+              </h3>
+              <ul class="list-disc list-inside text-xs mt-1 space-y-1">
+                <li>“What is CSE 2100 about?”</li>
+                <li>“What are the prereqs for CSE 2500?”</li>
+                <li>
+                  “I like AI and math. Which concentration fits me?”
+                </li>
+                <li>
+                  “I’ve taken CSE 1100 and MATH 1132Q. What should I take next?”
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="font-semibold text-uconnNavy text-sm">
+                What this bot knows
+              </h3>
+              <p class="text-xs text-uconnGrey mt-1">
+                Course descriptions, prerequisites, and CS concentration info
+                from UConn’s official catalog pages, plus a small local
+                knowledge base.
+              </p>
+            </div>
+
+            <div class="border border-dashed border-uconnGrey rounded-lg p-3">
+              <h3 class="font-semibold text-uconnNavy text-sm">
+                Limitations
+              </h3>
+              <p class="text-xs text-uconnGrey mt-1">
+                This tool is for exploration and planning ideas.
+                For official degree progress and final decisions, always check
+                the latest UConn catalog and talk to an academic advisor.
+              </p>
+            </div>
+          </div>
+
+          <footer class="pt-3 mt-3 border-t border-gray-200 text-[11px] text-uconnGrey">
+            Built with Flask, LangChain, Groq, and FAISS.
+          </footer>
+        </aside>
+
+        <!-- Right panel: Chat interface -->
+        <section class="md:w-2/3 flex flex-col h-[70vh] md:h-[72vh]">
+          <!-- Chat messages -->
+          <div
+            id="chat-messages"
+            class="flex-1 overflow-y-auto px-4 pt-4 pb-2 space-y-3 text-sm bg-white"
+          >
+            <!-- Initial assistant message -->
+            <div class="flex justify-start">
+              <div
+                class="max-w-[80%] bg-gray-100 border border-gray-200 rounded-2xl rounded-bl-sm px-3 py-2 text-gray-800 text-sm"
+              >
+                <p class="mb-1">
+                  Hi! I’m your UConn CSE course assistant. Ask me about CS
+                  courses, prerequisites, and concentrations, and I’ll use the
+                  UConn catalog data to help.
+                </p>
+                <p class="text-[11px] text-uconnGrey">
+                  Hint: try asking about a specific course like
+                  <span class="font-mono font-semibold">CSE 2100</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Error banner -->
+          <div
+            id="error-banner"
+            class="hidden mx-4 mb-2 px-3 py-2 rounded-md bg-red-50 border border-red-200 text-xs text-red-800"
+          ></div>
+
+          <!-- Input area -->
+          <div
+            class="border-t border-gray-200 bg-gray-50 px-4 py-3 flex items-center gap-2"
+          >
+            <input
+              id="chat-input"
+              type="text"
+              placeholder="Ask about courses, prereqs, or CS concentrations at UConn."
+              class="flex-1 rounded-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-uconnNavy focus:border-uconnNavy"
+            />
+            <button
+              id="send-button"
+              class="inline-flex items-center gap-1 rounded-full bg-uconnNavy text-white px-4 py-2 text-sm font-medium hover:bg-[#001944] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-uconnNavy disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span>Send</span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                  d="M5 12h14M12 5l7 7-7 7"
+                />
+              </svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

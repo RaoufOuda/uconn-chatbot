@@ -1,0 +1,24 @@
+# Web framework
+Flask>=3.0.0
+gunicorn>=21.2.0
+
+# Environment variables
+python-dotenv>=1.0.0
+
+# LangChain core & integrations
+langchain-core>=0.3.0
+langchain-community>=0.3.0
+langchain-groq>=0.1.0
+langchain-huggingface>=0.1.0
+
+# Vector store & embeddings
+faiss-cpu>=1.7.4
+transformers>=4.40.0
+sentence-transformers>=3.0.0
+
+# HTML parsing
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+
+# Optional: faster token handling (not strictly required but common)
+tiktoken>=0.7.0
